@@ -36,4 +36,13 @@ EVERY 20 TICK DO
 
     OUTPUT osmium_ingot TO circuit_infuser north side
     OUTPUT enriched_redstone TO circuit_infuser south side
+
+    OUTPUT copper_ingot TO infused_alloy_infuser north side
+    OUTPUT enriched_redstone TO infused_alloy_infuser south side
+
+    OUTPUT alloy_infused TO reinforced_alloy_infuser east side
+    OUTPUT enriched_diamond TO reinforced_alloy_infuser west side
+
+    OUTPUT alloy_reinforced TO atomic_alloy_infuser east side
+    OUTPUT enriched_refined_obsidian TO atomic_alloy_infuser west side
 END
