@@ -1,0 +1,95 @@
+NAME "The Cube 2"
+
+EVERY TICK DO
+    -- on their own, input statements do nothing
+    -- there is no item buffer
+    INPUT fe:: FROM battery bottom side
+
+    -- all the magic happens here
+    OUTPUT fe:: TO machine top side
+END
+
+EVERY 20 TICKS DO
+    INPUT fluid:: from sink
+    OUTPUT fluid:: TO fluix_machine
+    OUTPUT fluid:: TO budding_machine
+    OUTPUT fluid:: TO charged_quartz_machine
+    OUTPUT fluid:: TO entro_ingot_machine
+END
+
+every 20 tick do
+    INPUT 64 redstone, 64 quartz, 64 charged_certus_quartz_crystal FROM drawer
+    OUTPUT redstone TO fluix_machine SLOTS 0
+    OUTPUT charged_certus_quartz_crystal TO fluix_machine SLOTS 1
+    OUTPUT quartz TO fluix_machine SLOTS 2
+
+end
+
+every 20 tick do
+    INPUT 1 entro_seed, 1 fluix_block FROM drawer
+    OUTPUT entro_seed TO budding_machine SLOTS 0
+    OUTPUT fluix_block TO budding_machine SLOTS 1
+end
+
+every 20 tick do
+    INPUT ender_pearl FROM interface
+    OUTPUT TO dust_machine NORTH SIDE
+end
+
+every 20 tick do
+    INPUT 5 sky_dust, 5 sand FROM interface
+    OUTPUT TO seed_machine
+    INPUT 15 ender_dust, 10 redstone, 10 glowstone_dust FROM drawer
+    OUTPUT TO seed_machine
+    FORGET
+    INPUT entro_seed from seed_machine
+    OUTPUT TO drawer
+end
+
+every 20 tick do
+    INPUT cobblestone_1x FROM interface
+    OUTPUT TO cobble_crusher NORTH SIDE
+end
+
+every 20 tick do
+    INPUT certus_quartz_crystal FROM interface
+    OUTPUT TO certus_dust_machine NORTH SIDE
+end
+
+every 20 tick do
+    INPUT fluix_crystal FROM interface
+    OUTPUT TO fluix_dust_machine NORTH SIDE
+end
+
+every 20 tick do
+    INPUT entro_crystal FROM interface
+    OUTPUT TO entro_dust_machine NORTH SIDE
+end
+
+every 20 tick do
+    INPUT FROM interface
+    OUTPUT entro_dust TO entro_ingot_machine SLOTS 0
+    OUTPUT gold_ingot TO entro_ingot_machine SLOTS 1
+    OUTPUT lapis_lazuli TO entro_ingot_machine SLOTS 2
+end
+
+every 20 tick do
+    INPUT certus_quartz_dust FROM interface
+    OUTPUT TO furnace NORTH SIDE
+end
+
+every 20 tick do
+    INPUT FROM interface
+    OUTPUT water_essence, dirt_essence TO clay_crafer
+    FORGET
+    INPUT clay_ball FROM clay_crafer
+    OUTPUT TO drawer
+end
+
+every 20 tick do
+    INPUT FROM interface
+    OUTPUT fire_essence, nether_essence TO soul_sand_crafter
+    FORGET
+    INPUT soul_sand FROM soul_sand_crafter
+    OUTPUT TO drawer
+end

@@ -1,0 +1,25 @@
+NAME "The Cube"
+
+EVERY TICK DO
+    -- on their own, input statements do nothing
+    -- there is no item buffer
+    INPUT fe:: FROM battery bottom side
+
+    -- all the magic happens here
+    OUTPUT fe:: TO machine
+END
+
+every 20 tick do
+    input from interface
+    output cobblestone to cobble_hammer
+    output netherrack to nether_hammer
+    output end_stone to end_hammer
+    output cobbled_deepslate to deep_hammer
+end
+
+every 20 tick do
+    INPUT FROM sieve_results
+    OUTPUT WITH #c:ores, *dracon* to furnace
+    INPUT FROM furnace_results
+    OUTPUT TO drawer
+end

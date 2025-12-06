@@ -1,0 +1,376 @@
+NAME "A simple program"
+
+EVERY 20 TICKS DO
+    -- on their own, input statements do nothing
+    -- there is no item buffer
+    INPUT FROM a
+
+    -- all the magic happens here
+    OUTPUT TO b
+END
+
+NAME "AE2 Inscribers"
+
+-- labels:
+-- logic, engineering, calculation, silicon, last => inscribers
+-- materials, results => chests
+EVERY 20 TICKS DO
+    INPUT FROM materials
+
+    OUTPUT RETAIN 2 gold_ingot TO EACH logic SLOTS 2
+    OUTPUT RETAIN 2 diamond TO EACH engineering SLOTS 2
+    OUTPUT RETAIN 2 certus_quartz_crystal TO EACH calculation SLOTS 2
+
+    OUTPUT RETAIN 2 silicon TO EACH silicon SLOTS 2
+
+    OUTPUT RETAIN 2 redstone TO EACH last SLOTS 2
+    OUTPUT RETAIN 2 printed_silicon TO EACH last SLOTS 1
+
+    OUTPUT
+        RETAIN 2 printed_calculation_processor,
+        RETAIN 2 printed_engineering_processor,
+        RETAIN 2 printed_logic_processor
+    TO EACH last SLOTS 0
+FORGET
+    INPUT FROM logic, engineering, calculation, silicon west side
+    output to materials
+FORGET
+    INPUT FROM last west SIDE
+    OUTPUT TO results
+END
+EVERY 200 TICKS DO
+    IF SOME last HAS LT 3 THEN
+-- There's a partially filled inscriber.
+-- We want to shuffle ingredients to make sure there isn't a full craft
+-- that is improperly distributed.
+-- This trigger interval should be longer than the time it takes
+-- to process a single craft so that SFM doesn't sabotage the crafting
+-- process by pulling out ingredients from inscribers that have enough.
+        INPUT FROM last
+        OUTPUT TO materials
+    END
+END
+
+NAME "Empty Slots"
+
+EVERY 20 TICKS DO
+    INPUT FROM mob_loot
+    OUTPUT TO EMPTY SLOTS IN storage
+    -- You can add EMPTY SLOTS IN before the labels to have SFM only insert into empty slots
+    -- This should be useful for minimizing lag when outputting to large full inventories
+END
+
+-- Optional: run an infrequent condensing pass to stack items
+EVERY 300 SECONDS DO
+    INPUT FROM storage
+    OUTPUT TO storage
+END
+
+name "Filtering"
+
+-- basic filtering with limits
+EVERY 20 TICKS DO
+    INPUT
+        5 stone,
+        3 iron_ingot,
+        cobblestone, -- trailing comma is fine
+    FROM a
+    OUTPUT TO b
+END
+
+-- use an asterisk to fuzzy match
+every 20 ticks do
+    -- quoted patterns use full regex
+    OUTPUT ".*ingot.*" to b
+
+    -- without quotes, "*" gets converted to ".*"
+    -- this is shorter, I prefer it
+    INPUT *ingot* from a
+end
+
+-- you can exclude items too
+EVERY 20 TICKS DO
+    INPUT *ingot* EXCEPT iron_ingot, gold_ingot FROM a
+    INPUT EXCEPT cobblestone FROM z
+    OUTPUT 5 EXCEPT copper_ingot TO b
+END
+
+NAME "Fluids and other resource types"
+
+EVERY 20 TICKS DO
+    -- the default resource type is sfm:item
+    INPUT stone FROM a
+    -- is the same as
+    INPUT sfm:item:*:stone FROM a
+
+    -- so if you want to move all fluids, you gotta do
+    INPUT fluid:: from a
+    OUTPUT fluid:: to b
+    -- this expands to INPUT sfm:fluid:*:* FROM a
+
+    -- these are equivalent
+    INPUT fluid::water FROM a
+    INPUT sfm:fluid:*:water FROM a
+
+    INPUT iron_ingot FROM a
+    INPUT sfm:item:*:iron_ingot FROM a
+
+    -- older versions used to default to "minecraft" for items
+    INPUT iron_ingot FROM a
+    INPUT sfm:item:minecraft:iron_ingot FROM a
+    -- this is no longer the case, since there isn't usually name conflicts
+    -- if there are, you can just manually specify the mod id if you care
+    INPUT totally_not_minecraft:iron_ingot FROM a
+END
+
+-- the following resource types are supported
+-- (this example is generated so it's always up to date)
+EVERY 20 TICKS DO
+    INPUT forge_energy:: FROM a
+    INPUT chemical:: FROM a
+    INPUT fluid:: FROM a
+    INPUT gas:: FROM a
+    INPUT slurry:: FROM a
+    INPUT pigment:: FROM a
+    INPUT infusion:: FROM a
+    INPUT item:: FROM a
+END
+
+NAME "Forget"
+
+EVERY 20 TICKS DO
+    INPUT FROM a
+    OUTPUT 1 to b
+
+    INPUT FROM c
+    OUTPUT TO d -- the "a" input is still active!!!
+END
+
+EVERY 20 TICKS DO
+    INPUT FROM a
+    OUTPUT 1 to b
+
+    FORGET a
+    -- or just
+    FORGET
+
+    INPUT FROM c
+    OUTPUT TO d -- only the "c" input is active :D
+END
+
+name "Furnace Manager"
+
+every 20 ticks do
+    input from "to be smelted"
+    output 8 to each furnace top side
+
+    FORGET
+
+    input from fuel
+    output retain 1 to each furnace bottom side
+
+    FORGET
+
+    input from furnace bottom side
+    output to results
+end
+
+name "IF statements"
+-- three inventories, all labelled "a"
+
+--       a              a                 a
+--  | 5 stone |    | 5 stone |    | 10 stone |
+
+-- every a has = 5 stone    - FALSE (not all of them do!)
+-- each a has >= 5 stone    - TRUE (alias for "every")
+-- some a has eq 5 stone    - TRUE
+-- one a has = 5 stone       - FALSE (more than one does!)
+-- lone a has = 5 stone      - FALSE (more than zero or one does!)
+-- overall a has eq 5 stone - FALSE (there are 20 stone in total, not 5)
+-- a has eq 5 stone           - FALSE (default behaviour is 'overall')
+
+every 20 ticks do
+    INPUT FROM source
+
+    if some source has gt 10 minecraft:iron_ingot then
+        OUTPUT TO dest1
+    end
+
+    if
+        not source has > 20 stone
+        and source has ge 20 cobblestone
+    then
+        output 20 to dest2
+    end
+end
+
+name "Limits"
+
+every 20 ticks do
+
+    -- This is hard to explain since there's so many variations
+    -- This is more a collection of samples than a coherent program
+    -- Guess what you think each statement does, try them out on your own!
+
+    INPUT FROM a
+    INPUT 1 FROM a
+    INPUT stone FROM a
+    INPUT 3 stone FROM a
+    INPUT 5 RETAIN 3 stone FROM a
+    INPUT 5 *ingot FROM a
+    INPUT 5 EACH *ingot FROM a
+    INPUT 5 RETAIN 1 EACH *ingot FROM a
+
+    -- quantity and retention can both be expanded with the EACH keyword
+    -- this only makes sense if your resource id is a pattern
+    INPUT 5 EACH RETAIN 3 EACH *ingot* FROM a
+
+    OUTPUT TO b
+
+    INPUT 1 "redstone" FROM EACH a
+    OUTPUT 1 TO EACH b
+
+    OUTPUT 5 TO b
+    OUTPUT 5 stone TO b
+    OUTPUT RETAIN 1 coal TO furnace BOTTOM SIDE
+    OUTPUT 8 EACH *ingot* to b
+    OUTPUT RETAIN 8 EACH *ingot* to b
+    OUTPUT 8 EACH retain 8 EACH *ingot* to b
+
+end
+
+name "Redstone item movement"
+
+EVERY 20 TICKS DO
+    -- redstone is a keyword
+    -- I fixed it so that it can be used without quotes now :D
+    input redstone from a
+    output minecraft:redstone to b
+END
+
+name "Redstone signals"
+
+every redstone pulse do
+    input from a
+    output to b
+end
+
+every 20 ticks do
+    -- this checks the redstone signal on the manager block
+    if redstone ge 2 then
+        input from a
+        output to b
+    end
+end
+
+NAME "Round Robin"
+
+EVERY 20 TICKS DO
+    -- you probably don't need round robin
+    -- instead, try retain!
+
+    INPUT FROM source
+    OUTPUT RETAIN 1000 fluid::water TO thingy
+    -- don't put more than 1 bucket of water in each block labelled "thingy"
+
+
+    FORGET
+
+    INPUT RETAIN 5 stone FROM first
+    OUTPUT TO second
+    -- don't take the last 5 stone
+END
+
+-- alternatively, there is some round robin support
+-- it will rotate the each time the statement ticks, so it isn't the fastest
+
+EVERY 20 TICKS DO
+    INPUT FROM source
+    OUTPUT 128 dirt TO dest ROUND ROBIN BY BLOCK
+    -- instead of outputting to all blocks labelled "dest"
+    -- when this statement executes it will pick only one block
+    -- the chosen block rotates each time this statement is executed
+
+    FORGET
+
+    INPUT FROM "storage a", "storage b" ROUND ROBIN BY LABEL
+    OUTPUT 8 bone_meal TO EACH dispenser
+    -- instead of outputting to all the labels
+    -- one label will be chosen each time the statement executes
+    -- basically alternating between
+    -- INPUT FROM "storage a"
+    -- and
+    -- INPUT FROM "storage b"
+END
+
+name "Slots and sides"
+
+every 20 ticks do
+    input from a top, west side slots 0,1,3-4,7-9,21
+    output to a bottom side slots 2
+end
+
+NAME "Tag Matching"
+
+EVERY 20 TICKS DO
+    -- these are equivalent
+    INPUT WITH #forge:gems FROM chest
+    INPUT WITH TAG forge:gems FROM chest
+    INPUT WITH TAG #forge:gems FROM chest
+
+    -- you can omit the namespace to match all namespaces
+    -- these are equivalent
+    INPUT WITH #ingots FROM chest
+    INPUT WITH TAG *:ingots FROM chest
+
+    -- some tags have multiple path elements
+    INPUT WITH TAG refinedstorage:disks/items/* FROM chest
+    INPUT WITH #tools/*/*_matter FROM chest
+
+    -- block tags work for items too
+    INPUT *a* WITH TAG minecraft:mineable/shovel FROM chest
+
+    -- matching all remaining segments is possible
+    INPUT WITH #the_bumblezone:essence/** FROM chest
+    -- should match:
+    -- #the_bumblezone:essence/life/grow_plants
+    -- #the_bumblezone:essence/calming_arena/drowned_bonus_held_item"
+    -- #the_bumblezone:essence/knowing/block_entity_forced_highlighting"
+
+    -- combine with other stuff too
+    INPUT
+        3 RETAIN 5 WITH TAG #forge:ingots,
+        4 dirt,
+        WITH #mineable/axe,
+        minecraft: WITH #ingots,
+        stone,
+    EXCEPT sand, gold_ingot
+    FROM chest
+
+    OUTPUT TO other_chest
+END
+
+NAME "Timer triggers"
+
+-- The manager's internal clock starts at zero when placed
+-- It is also randomly initialized after being unloaded
+EVERY 20 TICKS DO
+END
+
+-- Sometimes you may want more control
+-- Instead of the manager's internal clock, you can use the world clock to choose when to tick
+EVERY 20 GLOBAL TICKS DO END
+
+-- You can also add an offset
+EVERY 20 PLUS 1 TICKS DO END        -- manager clock
+EVERY 20 GLOBAL PLUS 1 TICKS DO END -- global clock
+
+-- There is also a shorthand notation
+-- Don't mistake this for math lol
+EVERY 20+1 TICKS DO END  -- manager clock
+EVERY 20G TICKS DO END   -- global clock
+EVERY 20G+1 TICKS DO END -- global clock
+
+-- You can mix and match
+EVERY 20 G PLUS 1 TICKS DO END
+EVERY 20 GLOBAL + 1 TICKS DO END

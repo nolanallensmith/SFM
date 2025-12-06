@@ -1,0 +1,39 @@
+NAME "Mekanism Cube"
+
+EVERY TICK DO
+    INPUT fe:: FROM battery bottom side
+    OUTPUT fe:: TO machine top side
+    OUTPUT fe:: TO machine bottom side
+    OUTPUT fe:: TO machine east side
+    OUTPUT fe:: TO machine west side
+    OUTPUT fe:: TO machine north side
+    OUTPUT fe:: TO machine south side
+END
+
+EVERY 20 TICK DO
+    INPUT FROM interface
+    INPUT FROM drawer
+    OUTPUT coal TO carbon_enricher north side
+    OUTPUT redstone TO redstone_enricher north side
+    OUTPUT diamond TO diamond_enricher north side
+    OUTPUT dust_refined_obsidian TO obsidian_enricher north side
+END
+
+EVERY 20 TICK DO
+    INPUT FROM interface
+    INPUT FROM drawer
+
+    OUTPUT iron_ingot TO iron_enrichment north side
+    OUTPUT enriched_iron TO steel_infusion north side
+    OUTPUT enriched_carbon TO iron_enrichment south side
+    OUTPUT enriched_carbon TO steel_infusion south side
+
+    OUTPUT steel_dust TO steel_furnace north side
+    OUTPUT obsidian To obsidian_crusher north side
+
+    OUTPUT dust_obsidian TO obsidian_refiner north side
+    OUTPUT enriched_diamond TO obsidian_refiner south side
+
+    OUTPUT osmium_ingot TO circuit_infuser north side
+    OUTPUT enriched_redstone TO circuit_infuser south side
+END

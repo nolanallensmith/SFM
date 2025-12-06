@@ -1,0 +1,51 @@
+-----------------------------------------------------------------------
+-- Create all AE2 circuits and processors using circuit slicers for
+-- circuits and crystal assemblers for processors
+-----------------------------------------------------------------------
+
+NAME "Processor Cube"
+
+EVERY TICK DO
+    INPUT fe:: FROM battery bottom side
+    OUTPUT fe:: TO machine top side
+    OUTPUT fe:: TO machine bottom side
+    OUTPUT fe:: TO machine east side
+    OUTPUT fe:: TO machine west side
+    OUTPUT fe:: TO machine north side
+    OUTPUT fe:: TO machine south side
+END
+
+EVERY 20 TICKS DO
+    INPUT FROM interface
+
+    OUTPUT entro_block TO entro_cutter
+    OUTPUT silicon_block TO silicon_cutter
+    OUTPUT quartz_block TO certus_cutter
+    OUTPUT diamond_block TO diamond_cutter
+    OUTPUT gold_block TO gold_cutter
+END
+
+EVERY 20 TICKS DO
+    INPUT printed_silicon, redstone FROM interface
+
+    OUTPUT printed_silicon TO concurrent_assembler SLOTS 1
+    OUTPUT redstone        TO concurrent_assembler SLOTS 2
+
+    OUTPUT printed_silicon TO logic_assembler SLOTS 1
+    OUTPUT redstone        TO logic_assembler SLOTS 2
+
+    OUTPUT printed_silicon TO calculation_assembler SLOTS 1
+    OUTPUT redstone        TO calculation_assembler SLOTS 2
+
+    OUTPUT printed_silicon TO engineering_assembler SLOTS 1
+    OUTPUT redstone        TO engineering_assembler SLOTS 2
+END
+
+EVERY 20 TICKS DO
+    INPUT FROM drawer
+
+    OUTPUT concurrent_processor_print TO concurrent_assembler SLOTS 0
+    OUTPUT printed_logic_processor    TO logic_assembler SLOTS 0
+    OUTPUT printed_calculation_processor TO calculation_assembler SLOTS 0
+    OUTPUT printed_engineering_processor  TO engineering_assembler SLOTS 0
+END
